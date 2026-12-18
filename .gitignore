@@ -1,0 +1,7 @@
+# Kiro MCP settings hold the PixelLab API token: never commit
+/.kiro/settings/
+.DS_Store
+# working assets (logo candidates etc.); the needed files are copied to the site root and fonts/
+/site-assets/
+# local agent rules, not part of the public site
+/.kiro/

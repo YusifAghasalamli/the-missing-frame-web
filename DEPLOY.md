@@ -1,0 +1,122 @@
+# Deploying
+
+## Layout to aim for
+
+```
+MissingFrameWeb/
+  index.html          home page
+  style.css
+  fonts/              Pixel Operator .ttf + licence (from site-assets/)
+  favicon.ico, favicon-32.png, favicon-64.png, apple-touch-icon.png   (from site-assets/)
+  play/               the exported game, copied unchanged from the source project's build/web/
+    index.html  index.js  index.wasm  index.pck  index.audio.worklet.js
+    index.audio.position.worklet.js  index.png  index.icon.png  index.apple-touch-icon.png
+  .nojekyll           so GitHub Pages serves every file as is
+  README.md  BRIEF.md  DEPLOY.md   (fine to keep; they reveal nothing of the story)
+```
+
+Keep `.kiro/settings/` out of git if it ever appears: Kiro's MCP config holds the PixelLab
+API token. Put it in `.gitignore` from the start.
+
+## 1. Export the game from a release tag, never from the live folder
+
+The game is still being worked on in `~/demos/MissingFrame`, often by another session at the
+same time. **Do not export from that folder and do not run Godot in it**: it may hold
+half-finished, uncommitted work, and two Godot processes on one project fight over its
+`.godot/` import cache. Only versions the owner has tagged (`v1.0`, `v1.1`, ...) go on the site.
+
+Build from a separate checkout of the tag, a git worktree with its own folder and cache:
+
+```
+cd ~/demos/MissingFrame
+git fetch --tags                 # if the tag was made elsewhere
+git tag --list 'v*'              # pick the newest the owner asked for; v1.0 is the first
+TAG=v1.0
+git worktree add --detach ~/demos/MissingFrame-release $TAG
+#   later releases: cd ~/demos/MissingFrame-release && git checkout --detach $TAG
+
+cd ~/demos/MissingFrame-release
+mkdir -p build/web               # build/ is not in git, and Godot will not create it
+G=/Applications/Godot.app/Contents/MacOS/Godot
+$G --headless --path . --import
+$G --headless --path . --export-release Web build/web/index.html
+```
+
+The export preset finds the templates by absolute path in
+`~/demos/MissingFrame/.godot-templates/` (not in git), so they work from the worktree too.
+Tested on 18 December 2026: the `v1.0` worktree exported cleanly and printed `WEB SMOKE OK`.
+
+Then copy `~/demos/MissingFrame-release/build/web/*` into `MissingFrameWeb/play/`, replacing
+what is there, and put the sharp touch icon over Godot's smoothed one:
+
+```
+cd ~/demos/MissingFrameWeb
+cp ~/demos/MissingFrame-release/build/web/* play/
+cp site-assets/apple-touch-icon.png play/index.apple-touch-icon.png
+```
+
+Note which tag is live: put it in the commit message (`Web build v1.0`).
+
+## 2. Test locally before publishing
+
+```
+cd ~/demos/MissingFrameWeb
+python3 -m http.server 8070 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8070/ and http://127.0.0.1:8070/play/. The source project's smoke test
+runs headless Chrome against any URL and checks the game starts and its save survives a
+reload; it must print `WEB SMOKE OK`:
+
+```
+cd ~/demos/MissingFrame
+.venv/bin/python tools/web_smoke.py http://127.0.0.1:8070/play/index.html --reload
+```
+
+Also check by hand: the Play button works, the game takes keys after one click, and Esc
+opens the game's menu, not the browser's.
+
+## 3. Create the public repo and publish (first time)
+
+The owner is logged in to the GitHub CLI as `YusifAghasalamli`, and git's name and email are
+set. Ask the owner before creating the repo, since it is public.
+
+```
+cd ~/demos/MissingFrameWeb
+git init -b main
+git add -A
+git commit -m "Website and web build v1.0"
+gh repo create YusifAghasalamli/the-missing-frame-web --public --source=. --remote=origin
+git -c credential.helper= -c 'credential.helper=!gh auth git-credential' -c http.postBuffer=524288000 push -u origin main
+gh api -X POST repos/YusifAghasalamli/the-missing-frame-web/pages -f 'source[branch]=main' -f 'source[path]=/'
+```
+
+The site appears at **https://yusifaghasalamli.github.io/the-missing-frame-web/** after a
+minute or two (`gh api repos/YusifAghasalamli/the-missing-frame-web/pages` shows the status).
+Because it lives under `/the-missing-frame-web/`, use **relative links only** in the home
+page (`play/`, not `/play/`).
+
+Run the smoke test against the live URL as well:
+`.venv/bin/python tools/web_smoke.py https://yusifaghasalamli.github.io/the-missing-frame-web/play/index.html --reload`
+
+## The GitHub login gotcha on this Mac
+
+A plain `git push` fails with `HTTP 401` here: Xcode's git asks the macOS Keychain first,
+which holds an old GitHub login. Either push with the `-c credential.helper=...` form above,
+or (the owner's choice, not done yet) erase the stale entry once:
+
+```
+printf "protocol=https\nhost=github.com\n\n" | git credential-osxkeychain erase
+```
+
+Do not change the owner's global git config.
+
+## Updating later
+
+1. The owner names the new tag. Check it out in the worktree, export, and copy it in (step 1).
+2. Smoke-test locally (step 2).
+3. `git add -A && git commit -m "Web build vX.Y" && git push` (with the credential form if
+   needed). GitHub Pages redeploys by itself.
+
+Browsers cache `index.pck` and `index.wasm`. If players report an old version, that is
+usually the cache; GitHub Pages sends a 10-minute cache header, so it clears itself.
