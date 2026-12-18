@@ -37,6 +37,7 @@ git worktree add --detach ~/demos/MissingFrame-release $TAG
 
 cd ~/demos/MissingFrame-release
 mkdir -p build/web               # build/ is not in git, and Godot will not create it
+touch build/.gdignore            # or Godot imports the exported PNGs and leaves .import files in build/web
 G=/Applications/Godot.app/Contents/MacOS/Godot
 $G --headless --path . --import
 $G --headless --path . --export-release Web build/web/index.html
