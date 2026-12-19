@@ -59,7 +59,8 @@ cp ~/demos/MissingFrame-release/build/web/* play/
 cp site-assets/apple-touch-icon.png play/index.apple-touch-icon.png
 ```
 
-Note which tag is live: put it in the commit message (`Web build v1.0`).
+Note which tag is live: put it in the commit message (`Web build v1.0`), and update the small
+version tag beside the title in `index.html` (`<span class="version" ...>v1.0</span>`).
 
 ## 2. Test locally before publishing
 
@@ -162,6 +163,7 @@ a message starting with `TEST`, and delete it afterwards with
 ## Updating later
 
 1. The owner names the new tag. Check it out in the worktree, export, and copy it in (step 1).
+   Set the version tag in `index.html` to the new tag.
 2. Smoke-test locally (step 2).
 3. `git add -A && git commit -m "Web build vX.Y" && git push` (with the credential form if
    needed). GitHub Pages redeploys by itself.

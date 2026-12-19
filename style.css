@@ -57,6 +57,16 @@ h1 {
   line-height: 1;
 }
 
+.version {
+  align-self: flex-end;
+  margin-bottom: 14px;
+  color: var(--plaster);
+  font-family: "Pixel Operator 8", monospace;
+  font-size: 12px;
+  border: 1px solid var(--worn-brown);
+  padding: 2px 5px;
+}
+
 h2 {
   margin: 0 0 8px;
   color: var(--amber);
