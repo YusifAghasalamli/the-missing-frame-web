@@ -58,7 +58,8 @@ Controls (these are the game's real bindings, from `project.godot` and its Contr
 
 Notes:
 
-- Desktop browser with a keyboard. It does not work with touch only.
+- Best on a desktop browser with a keyboard. Phones and tablets work too, with on-screen touch
+  controls (since v1.1); turn the device sideways.
 - Sound on, ideally headphones.
 - About an hour to play.
 - Progress saves automatically in this browser. Clearing site data, or a different browser
