@@ -39,6 +39,18 @@ done
 say()  { printf '\n== %s\n' "$*"; }
 fail() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
 
+# web_smoke.py always uses Chrome's debugging port 9333, so two smoke tests cannot run at
+# once (the game session may be running its own). Wait up to 5 minutes for the port.
+wait_for_smoke_port() {
+  local i
+  for i in $(seq 1 60); do
+    lsof -nP -iTCP:9333 -sTCP:LISTEN >/dev/null 2>&1 || return 0
+    [ "$i" = 1 ] && echo "Another smoke test is using port 9333; waiting for it to finish..."
+    sleep 5
+  done
+  return 1
+}
+
 # ---- 1. The release worktree and its export ----
 say "Checking the release worktree"
 [ -d "$REL/.git" ] || [ -f "$REL/.git" ] || fail "$REL is not a git worktree (see DEPLOY.md, step 1)."
@@ -112,6 +124,7 @@ python3 -m http.server "$PORT" --bind 127.0.0.1 >/tmp/mf_deploy_server.log 2>&1 
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 sleep 1.5
+wait_for_smoke_port || { restore; fail "Port 9333 stayed busy for 5 minutes (another smoke test). Try again later."; }
 (cd "$SRC" && .venv/bin/python tools/web_smoke.py "http://127.0.0.1:$PORT/play/index.html" --reload) >/tmp/mf_deploy_smoke.log 2>&1 || true
 tail -3 /tmp/mf_deploy_smoke.log
 if ! grep -q "WEB SMOKE OK" /tmp/mf_deploy_smoke.log; then
@@ -157,6 +170,7 @@ for i in $(seq 1 40); do
 done
 
 say "Live smoke test (the first load can take a minute on a slow connection)"
+wait_for_smoke_port || fail "Port 9333 stayed busy for 5 minutes. $TAG is pushed as $COMMIT; run the live smoke test by hand later (DEPLOY.md)."
 (cd "$SRC" && .venv/bin/python tools/web_smoke.py "$LIVE/play/index.html" --reload --seconds 120) >/tmp/mf_deploy_smoke.log 2>&1 || true
 tail -3 /tmp/mf_deploy_smoke.log
 if grep -q "WEB SMOKE OK" /tmp/mf_deploy_smoke.log; then
