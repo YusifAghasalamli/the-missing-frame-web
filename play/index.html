@@ -96,6 +96,8 @@ body {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14121a">
+<script>/* phones: draw at no more than 2x pixel density; pixel art loses nothing, the phone draws far less */(function(){if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&(window.devicePixelRatio||1)>2){Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}})();</script>
+<style>canvas{image-rendering:pixelated;}</style>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -115,7 +117,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14434768,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14127568,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
