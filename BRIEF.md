@@ -3,7 +3,7 @@
 ## Goal
 
 A simple, quiet website where people can play *The Missing Frame* in the browser. Static
-files only: there is no backend, no accounts, no database and no analytics. The game saves
+files, plus one small Worker for feedback: no accounts and no analytics. The game saves
 progress in the player's browser by itself (Godot keeps `user://` in IndexedDB).
 
 ## The owner's rules
@@ -11,34 +11,38 @@ progress in the player's browser by itself (Godot keeps `user://` in IndexedDB).
 - **Do not reveal what the game is about.** No plot, no setting summary, no character names,
   no story screenshots, nothing from the ending or the end-credits films. The title and the
   play button are enough.
-- **Keep it simple.** Two pages, no frameworks, no build step, no trackers, no cookie banner.
-  The one exception (owner's decision, 19 December 2026) is the feedback form below: one small
-  script and one Cloudflare Worker.
+- **Keep it simple.** No frameworks, no build step, no trackers, no cookie banner. Three pages
+  (home, play, feedback). The one backend (owner's decision, 19 December 2026) is the feedback
+  Worker below; the only site script is `feedback.js`.
 - Controls and practical notes are welcome (see below).
 
 ## Feedback
 
-- A "Send feedback" box at the bottom of the home page (closed by default, so the page stays
-  short): a 1 to 5 rating and a message of up to 1000 characters. No name, account or cookie.
-- It posts to the Worker at `https://feedback.yusifaghasalamli.workers.dev/feedback`
-  (code in `feedback-worker/`, database Cloudflare D1 `missing-frame-feedback`). The Worker
-  accepts only the site's origin (and `http://127.0.0.1:8070` for local tests), limits each
+- **`/feedback/`** has two sections. "Send feedback": a 1 to 5 rating and a message of up to
+  1000 characters, with no name, account or cookie. "All feedback": every approved message,
+  newest first, loaded from the Worker.
+- The form posts to `https://feedback.yusifaghasalamli.workers.dev/feedback` (code in
+  `feedback-worker/`, database Cloudflare D1 `missing-frame-feedback`). The Worker accepts
+  posts only from the site's origin (and `http://127.0.0.1:8070` for local tests), limits each
   visitor to about 3 messages a minute, drops posts that fill the hidden honeypot field, and
-  stores only the time, rating and text. Every message starts unapproved.
-- Nothing a visitor writes appears on the site by itself. The owner reads messages, approves
-  the good, spoiler-free ones, and they are copied into `feedback.json`, which the home page
-  shows under "What players said" (hidden while the file is `[]`).
-- Each shown comment gets a random name ("Kind Sparrow 44") and a 7×7 mirrored pixel avatar
+  stores only the time, rating, text and an approved flag. Every message starts unapproved.
+- Nothing a visitor writes appears by itself: the owner approves each message on the admin
+  page, `https://feedback.yusifaghasalamli.workers.dev/admin` (served by the Worker, not linked
+  from the site, protected by `ADMIN_TOKEN`). Approved messages appear on `/feedback/` within
+  about 30 seconds; Hide takes one off again, Delete removes it for good.
+- Each shown message gets a random name ("Kind Sparrow 44") and a 7x7 mirrored pixel avatar
   in the site's colours, both made in the browser from a hash of the message text. No images
   are stored or generated elsewhere.
 
 ## Pages
 
-1. **`/` (home):** the title, a large **Play** button linking to `/play/`, the controls, the
-   notes, and the credits. One screen on a laptop if it can be, with no long scrolling.
+1. **`/` (home):** the title, a large **Play** button linking to `play/`, a smaller
+   **Feedback** link beside it, the controls, the notes, and the credits. One screen on a
+   laptop if it can be, with no long scrolling.
 2. **`/play/`:** the game itself, the exported `index.html` and its files, full window.
    Add only a small, unobtrusive "back" link to `/` if it does not cover the game (the game
    keeps the keyboard focus, so the link must not steal it on load).
+3. **`/feedback/`:** see "Feedback" above.
 
 ## Text to use
 

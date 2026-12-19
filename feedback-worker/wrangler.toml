@@ -14,3 +14,11 @@ namespace_id = "1001"
 [ratelimits.simple]
 limit = 3
 period = 60
+
+# Admin API: 30 requests per minute per visitor, counted before the token is checked
+[[ratelimits]]
+name = "ADMIN_LIMITER"
+namespace_id = "1002"
+[ratelimits.simple]
+limit = 30
+period = 60

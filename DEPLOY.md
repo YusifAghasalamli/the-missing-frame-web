@@ -6,9 +6,9 @@
 MissingFrameWeb/
   index.html          home page
   style.css
-  feedback.js         the feedback form, and "What players said" from feedback.json
-  feedback.json       owner-approved comments, [] when none
-  feedback-worker/    Cloudflare Worker source (wrangler.toml, schema.sql, src/index.js); no secrets
+  feedback/           the feedback page (index.html)
+  feedback.js         its script: sends messages, lists approved ones from the Worker
+  feedback-worker/    Cloudflare Worker source (wrangler.toml, schema.sql, src/); no secrets
   fonts/              Pixel Operator .ttf + licence (from site-assets/)
   favicon.ico, favicon-32.png, favicon-64.png, apple-touch-icon.png   (from site-assets/)
   play/               the exported game, copied unchanged from the source project's build/web/
@@ -123,34 +123,39 @@ the owner logged in once with `npx wrangler login`. All commands run in `feedbac
 
 ```
 cd ~/demos/MissingFrameWeb/feedback-worker
-npx wrangler deploy                                   # after editing src/index.js
+npx wrangler deploy                                   # after editing anything in src/
 npx wrangler secret put ADMIN_TOKEN                   # the owner types it; never commit it
 npx wrangler d1 execute missing-frame-feedback --remote --file=schema.sql   # first time only
 ```
 
-Read new messages:
+Approve messages on the admin page: **https://feedback.yusifaghasalamli.workers.dev/admin**.
+Paste `ADMIN_TOKEN`, then use Approve (shows it on `/feedback/` within about 30 seconds),
+Hide (takes it off again) or Delete (for good). The token stays in that browser tab only;
+Log out or close the tab to forget it. If the token leaks, set a new one with
+`npx wrangler secret put ADMIN_TOKEN`; the old one stops working at once. Approve only
+messages without spoilers.
+
+The same from the terminal, without the token:
 
 ```
 npx wrangler d1 execute missing-frame-feedback --remote \
-  --command "SELECT id, created_at, rating, text FROM feedback WHERE approved = 0"
-```
-
-or `curl -H "Authorization: Bearer $ADMIN_TOKEN" https://feedback.yusifaghasalamli.workers.dev/admin/feedback`.
-
-Show a message on the site (only spoiler-free ones the owner picked):
-
-```
+  --command "SELECT id, created_at, rating, approved, text FROM feedback ORDER BY id DESC"
 npx wrangler d1 execute missing-frame-feedback --remote --command "UPDATE feedback SET approved = 1 WHERE id = 7"
-npx wrangler d1 execute missing-frame-feedback --remote --json \
-  --command "SELECT text, rating FROM feedback WHERE approved = 1 ORDER BY id DESC" \
-  | python3 -c 'import json,sys; json.dump(json.load(sys.stdin)[0]["results"], open("../feedback.json","w"), indent=2, ensure_ascii=False)'
-cd .. && git add feedback.json && git commit -m "Feedback: show approved comments" && git push
+npx wrangler d1 execute missing-frame-feedback --remote --command "DELETE FROM feedback WHERE id = 7"
 ```
 
-Delete spam: `... --command "DELETE FROM feedback WHERE id = 7"`.
+To test the admin page without touching real data, run the Worker locally with a local
+database and a throwaway token, then delete both:
 
-To test locally, serve the site on `http://127.0.0.1:8070` (allowed by the Worker) and send a
-message starting with `TEST`; delete it afterwards with
+```
+printf 'ADMIN_TOKEN=localtest\n' > .dev.vars
+npx wrangler d1 execute missing-frame-feedback --local --file=schema.sql
+npx wrangler dev --port 8787 --ip 127.0.0.1        # then open http://127.0.0.1:8787/admin
+rm .dev.vars; rm -rf .wrangler/state
+```
+
+To test the live form, serve the site on `http://127.0.0.1:8070` (allowed by the Worker), send
+a message starting with `TEST`, and delete it afterwards with
 `--command "DELETE FROM feedback WHERE text LIKE 'TEST%'"`.
 
 ## Updating later

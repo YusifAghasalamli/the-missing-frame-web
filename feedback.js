@@ -1,4 +1,5 @@
-// Feedback form and curated comments for the home page. No libraries, no cookies.
+// Feedback page: send a message, and list approved messages from the Worker.
+// No libraries, no cookies. Names and avatars are made from a hash of each message's text.
 (function () {
   "use strict";
 
@@ -32,7 +33,7 @@
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (res.ok) {
             form.elements.text.value = "";
-            statusEl.textContent = "Thank you. Your message was sent.";
+            statusEl.textContent = "Thank you. Your message was sent; it appears below once it has been read.";
           } else {
             statusEl.textContent = (data && data.error) ? "Not sent: " + data.error + "." : "Not sent. Try again later.";
           }
@@ -45,7 +46,7 @@
     });
   }
 
-  // ---- Curated comments: random name and pixel avatar from a hash of the text ----
+  // ---- All feedback: random name and pixel avatar from a hash of the text ----
   var COLOURS = ["#c08a3e", "#e0b860", "#8c7a66", "#d9cfb8", "#6b5544"];
   var ADJ = ["Quiet", "Warm", "Small", "Dusty", "Late", "Patient", "Gentle", "Odd",
              "Bright", "Sleepy", "Kind", "Brave", "Soft", "Slow", "Lucky", "Still"];
@@ -75,8 +76,7 @@
     var g = c.getContext("2d");
     g.fillStyle = "#1e2230";
     g.fillRect(0, 0, 7, 7);
-    var h = hash(text, 2);
-    g.fillStyle = COLOURS[h % COLOURS.length];
+    g.fillStyle = COLOURS[hash(text, 2) % COLOURS.length];
     var bits = hash(text, 3);
     for (var y = 0; y < 5; y++) {
       for (var x = 0; x < 3; x++) {
@@ -89,13 +89,17 @@
     return c;
   }
 
-  var said = document.getElementById("said");
   var list = document.getElementById("said-list");
-  if (said && list) {
-    fetch("feedback.json", { cache: "no-cache" })
-      .then(function (r) { return r.ok ? r.json() : []; })
+  var saidStatus = document.getElementById("said-status");
+  if (list && saidStatus) {
+    fetch(ENDPOINT)
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (items) {
-        if (!Array.isArray(items) || items.length === 0) return;
+        if (!Array.isArray(items) || items.length === 0) {
+          saidStatus.textContent = "No messages yet. Be the first.";
+          return;
+        }
+        saidStatus.textContent = items.length === 1 ? "1 message." : items.length + " messages.";
         items.forEach(function (it) {
           if (!it || typeof it.text !== "string") return;
           var li = document.createElement("li");
@@ -103,7 +107,8 @@
           var body = document.createElement("div");
           var who = document.createElement("span");
           who.className = "who";
-          who.textContent = nameFor(it.text) + (it.rating ? "  " + it.rating + "/5" : "");
+          var date = typeof it.created_at === "string" ? it.created_at.slice(0, 10) : "";
+          who.textContent = nameFor(it.text) + "  " + it.rating + "/5" + (date ? "  " + date : "");
           var p = document.createElement("p");
           p.textContent = it.text;
           body.appendChild(who);
@@ -111,8 +116,9 @@
           li.appendChild(body);
           list.appendChild(li);
         });
-        said.hidden = false;
       })
-      .catch(function () { /* no comments shown */ });
+      .catch(function () {
+        saidStatus.textContent = "Messages could not be loaded right now.";
+      });
   }
 })();

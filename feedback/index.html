@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback: The Missing Frame</title>
+  <meta name="description" content="Feedback from players of The Missing Frame.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../favicon-64.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <main>
+    <header class="small-header">
+      <a href="../"><img src="../logo.png" alt="" width="64" height="64"></a>
+      <h1><a href="../">The Missing Frame</a></h1>
+    </header>
+    <p class="nav"><a href="../">&larr; Home</a> &middot; <a href="../play/">Play</a></p>
+
+    <section class="feedback">
+      <h2>Send feedback</h2>
+      <form id="feedback-form" novalidate>
+        <fieldset>
+          <legend>Rating</legend>
+          <label><input type="radio" name="rating" value="1"> 1</label>
+          <label><input type="radio" name="rating" value="2"> 2</label>
+          <label><input type="radio" name="rating" value="3"> 3</label>
+          <label><input type="radio" name="rating" value="4"> 4</label>
+          <label><input type="radio" name="rating" value="5" checked> 5</label>
+        </fieldset>
+        <label for="fb-text">Message</label>
+        <textarea id="fb-text" name="text" rows="4" maxlength="1000" required></textarea>
+        <div class="hp" aria-hidden="true">
+          <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <p class="small">No spoilers, please, and no personal details. No name, account or cookie is needed.
+          Messages appear below under a random name once the developer has read them.</p>
+        <button type="submit">Send</button>
+        <span id="fb-status" role="status" aria-live="polite"></span>
+      </form>
+    </section>
+
+    <section class="said">
+      <h2>All feedback</h2>
+      <p id="said-status" class="small">Loading...</p>
+      <ul id="said-list"></ul>
+    </section>
+  </main>
+  <footer>&copy; 2026 Yusif Aghasalamli</footer>
+  <script src="../feedback.js" defer></script>
+</body>
+</html>

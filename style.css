@@ -129,23 +129,13 @@ footer {
   border: 2px solid var(--worn-brown);
   padding: 10px 16px;
 }
-.feedback summary {
-  cursor: pointer;
-  color: var(--amber);
-  font-family: "Pixel Operator 8", monospace;
-  font-size: 16px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-.feedback summary:hover { color: var(--lamp); }
-.feedback summary:focus-visible,
 .feedback button:focus-visible,
 .feedback textarea:focus-visible,
 .feedback input:focus-visible {
   outline: 3px solid var(--lamp);
   outline-offset: 2px;
 }
-.feedback form { margin-top: 10px; }
+.feedback form { margin-top: 4px; }
 .feedback fieldset {
   border: 0;
   margin: 0 0 8px;
@@ -192,3 +182,25 @@ footer {
 }
 .said .who { color: var(--plaster); font-size: 16px; white-space: pre; }
 .said p { margin: 2px 0 0; }
+.said .small { color: var(--plaster); font-size: 16px; margin: 0 0 8px; }
+
+/* ---- Home: Play and Feedback side by side ---- */
+.play-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 4px 0 20px; }
+.play-row .play { margin: 0; }
+.secondary {
+  display: inline-block;
+  padding: 6px 20px;
+  color: var(--amber);
+  font-size: 22px;
+  text-decoration: none;
+  border: 2px solid var(--worn-brown);
+}
+.secondary:hover { color: var(--lamp); border-color: var(--amber); }
+.secondary:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+
+/* ---- Feedback page header ---- */
+.small-header { margin-bottom: 6px; }
+.small-header img { width: 64px; height: 64px; }
+.small-header h1 { font-size: 36px; }
+.small-header h1 a { color: inherit; text-decoration: none; }
+.nav { margin: 0 0 16px; color: var(--plaster); }
