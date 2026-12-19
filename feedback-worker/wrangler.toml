@@ -1,0 +1,16 @@
+name = "feedback"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "missing-frame-feedback"
+database_id = "789995bf-9c74-487d-b767-1676e9717e31"
+
+# 3 submissions per minute per visitor (the IP is only used as a limiter key, never stored)
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+[ratelimits.simple]
+limit = 3
+period = 60

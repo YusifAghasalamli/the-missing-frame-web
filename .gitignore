@@ -5,3 +5,8 @@
 /site-assets/
 # local agent rules, not part of the public site
 /.kiro/
+
+# feedback worker: local secrets and wrangler state
+/feedback-worker/.dev.vars
+/feedback-worker/.wrangler/
+/feedback-worker/node_modules/

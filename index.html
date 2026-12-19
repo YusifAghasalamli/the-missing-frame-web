@@ -55,7 +55,36 @@
         <li>Made with Godot Engine (<a href="https://godotengine.org/license">godotengine.org/license</a>).</li>
       </ul>
     </section>
+
+    <section id="said" class="said" hidden>
+      <h2>What players said</h2>
+      <ul id="said-list"></ul>
+    </section>
+
+    <details class="feedback">
+      <summary>Send feedback</summary>
+      <form id="feedback-form" novalidate>
+        <fieldset>
+          <legend>Rating</legend>
+          <label><input type="radio" name="rating" value="1"> 1</label>
+          <label><input type="radio" name="rating" value="2"> 2</label>
+          <label><input type="radio" name="rating" value="3"> 3</label>
+          <label><input type="radio" name="rating" value="4"> 4</label>
+          <label><input type="radio" name="rating" value="5" checked> 5</label>
+        </fieldset>
+        <label for="fb-text">Message</label>
+        <textarea id="fb-text" name="text" rows="4" maxlength="1000" required></textarea>
+        <div class="hp" aria-hidden="true">
+          <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <p class="small">No spoilers, please, and no personal details. No name, account or cookie is needed.
+          The developer reads every message; a few may be shown here under a random name.</p>
+        <button type="submit">Send</button>
+        <span id="fb-status" role="status" aria-live="polite"></span>
+      </form>
+    </details>
   </main>
   <footer>&copy; 2026 Yusif Aghasalamli</footer>
+  <script src="feedback.js" defer></script>
 </body>
 </html>

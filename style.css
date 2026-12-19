@@ -120,3 +120,75 @@ footer {
   color: var(--plaster);
   font-size: 16px;
 }
+
+
+/* ---- Feedback ---- */
+.feedback {
+  margin-top: 20px;
+  background: var(--night);
+  border: 2px solid var(--worn-brown);
+  padding: 10px 16px;
+}
+.feedback summary {
+  cursor: pointer;
+  color: var(--amber);
+  font-family: "Pixel Operator 8", monospace;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.feedback summary:hover { color: var(--lamp); }
+.feedback summary:focus-visible,
+.feedback button:focus-visible,
+.feedback textarea:focus-visible,
+.feedback input:focus-visible {
+  outline: 3px solid var(--lamp);
+  outline-offset: 2px;
+}
+.feedback form { margin-top: 10px; }
+.feedback fieldset {
+  border: 0;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.feedback legend { color: var(--plaster); padding: 0; margin-bottom: 4px; }
+.feedback fieldset label { margin-right: 14px; }
+.feedback input[type="radio"] { accent-color: var(--amber); }
+.feedback label[for="fb-text"] { display: block; color: var(--plaster); margin-bottom: 4px; }
+.feedback textarea {
+  display: block;
+  width: 100%;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--worn-brown);
+  font: inherit;
+  padding: 6px 8px;
+  resize: vertical;
+}
+.feedback .small { color: var(--plaster); font-size: 16px; margin: 8px 0; }
+.feedback button {
+  background: var(--amber);
+  color: var(--ink);
+  border: 2px solid var(--worn-brown);
+  font: inherit;
+  font-size: 20px;
+  padding: 4px 24px;
+  cursor: pointer;
+}
+.feedback button:hover { background: var(--lamp); }
+.feedback button:disabled { opacity: 0.6; cursor: wait; }
+#fb-status { margin-left: 12px; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.said { margin-top: 20px; }
+.said ul { list-style: none; padding: 0; }
+.said li { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.said .avatar {
+  width: 35px;
+  height: 35px;
+  flex: none;
+  image-rendering: pixelated;
+  border: 2px solid var(--worn-brown);
+}
+.said .who { color: var(--plaster); font-size: 16px; white-space: pre; }
+.said p { margin: 2px 0 0; }

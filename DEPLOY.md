@@ -6,6 +6,9 @@
 MissingFrameWeb/
   index.html          home page
   style.css
+  feedback.js         the feedback form, and "What players said" from feedback.json
+  feedback.json       owner-approved comments, [] when none
+  feedback-worker/    Cloudflare Worker source (wrangler.toml, schema.sql, src/index.js); no secrets
   fonts/              Pixel Operator .ttf + licence (from site-assets/)
   favicon.ico, favicon-32.png, favicon-64.png, apple-touch-icon.png   (from site-assets/)
   play/               the exported game, copied unchanged from the source project's build/web/
@@ -111,6 +114,44 @@ printf "protocol=https\nhost=github.com\n\n" | git credential-osxkeychain erase
 ```
 
 Do not change the owner's global git config.
+
+## Feedback Worker (Cloudflare)
+
+The Worker and its D1 database live on the owner's free Cloudflare account (subdomain
+`yusifaghasalamli`, which Cloudflare does not let us change). Wrangler runs through `npx`;
+the owner logged in once with `npx wrangler login`. All commands run in `feedback-worker/`.
+
+```
+cd ~/demos/MissingFrameWeb/feedback-worker
+npx wrangler deploy                                   # after editing src/index.js
+npx wrangler secret put ADMIN_TOKEN                   # the owner types it; never commit it
+npx wrangler d1 execute missing-frame-feedback --remote --file=schema.sql   # first time only
+```
+
+Read new messages:
+
+```
+npx wrangler d1 execute missing-frame-feedback --remote \
+  --command "SELECT id, created_at, rating, text FROM feedback WHERE approved = 0"
+```
+
+or `curl -H "Authorization: Bearer $ADMIN_TOKEN" https://feedback.yusifaghasalamli.workers.dev/admin/feedback`.
+
+Show a message on the site (only spoiler-free ones the owner picked):
+
+```
+npx wrangler d1 execute missing-frame-feedback --remote --command "UPDATE feedback SET approved = 1 WHERE id = 7"
+npx wrangler d1 execute missing-frame-feedback --remote --json \
+  --command "SELECT text, rating FROM feedback WHERE approved = 1 ORDER BY id DESC" \
+  | python3 -c 'import json,sys; json.dump(json.load(sys.stdin)[0]["results"], open("../feedback.json","w"), indent=2, ensure_ascii=False)'
+cd .. && git add feedback.json && git commit -m "Feedback: show approved comments" && git push
+```
+
+Delete spam: `... --command "DELETE FROM feedback WHERE id = 7"`.
+
+To test locally, serve the site on `http://127.0.0.1:8070` (allowed by the Worker) and send a
+message starting with `TEST`; delete it afterwards with
+`--command "DELETE FROM feedback WHERE text LIKE 'TEST%'"`.
 
 ## Updating later
 

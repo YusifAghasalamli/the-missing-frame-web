@@ -12,7 +12,25 @@ progress in the player's browser by itself (Godot keeps `user://` in IndexedDB).
   no story screenshots, nothing from the ending or the end-credits films. The title and the
   play button are enough.
 - **Keep it simple.** Two pages, no frameworks, no build step, no trackers, no cookie banner.
+  The one exception (owner's decision, 19 December 2026) is the feedback form below: one small
+  script and one Cloudflare Worker.
 - Controls and practical notes are welcome (see below).
+
+## Feedback
+
+- A "Send feedback" box at the bottom of the home page (closed by default, so the page stays
+  short): a 1 to 5 rating and a message of up to 1000 characters. No name, account or cookie.
+- It posts to the Worker at `https://feedback.yusifaghasalamli.workers.dev/feedback`
+  (code in `feedback-worker/`, database Cloudflare D1 `missing-frame-feedback`). The Worker
+  accepts only the site's origin (and `http://127.0.0.1:8070` for local tests), limits each
+  visitor to about 3 messages a minute, drops posts that fill the hidden honeypot field, and
+  stores only the time, rating and text. Every message starts unapproved.
+- Nothing a visitor writes appears on the site by itself. The owner reads messages, approves
+  the good, spoiler-free ones, and they are copied into `feedback.json`, which the home page
+  shows under "What players said" (hidden while the file is `[]`).
+- Each shown comment gets a random name ("Kind Sparrow 44") and a 7×7 mirrored pixel avatar
+  in the site's colours, both made in the browser from a hash of the message text. No images
+  are stored or generated elsewhere.
 
 ## Pages
 
