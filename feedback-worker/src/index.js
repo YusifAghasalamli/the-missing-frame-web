@@ -80,7 +80,7 @@ async function handlePublic(request, env, url, origin) {
     const { results } = await env.DB.prepare(
       "SELECT id, created_at, rating, text FROM feedback WHERE approved = 1 ORDER BY id DESC LIMIT 300"
     ).all();
-    return json(results, 200, origin, { "Cache-Control": "public, max-age=30" });
+    return json(results, 200, origin, { "Cache-Control": "no-store" });
   }
 
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405, origin);

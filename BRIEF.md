@@ -28,8 +28,8 @@ progress in the player's browser by itself (Godot keeps `user://` in IndexedDB).
   stores only the time, rating, text and an approved flag. Every message starts unapproved.
 - Nothing a visitor writes appears by itself: the owner approves each message on the admin
   page, `https://feedback.yusifaghasalamli.workers.dev/admin` (served by the Worker, not linked
-  from the site, protected by `ADMIN_TOKEN`). Approved messages appear on `/feedback/` within
-  about 30 seconds; Hide takes one off again, Delete removes it for good.
+  from the site, protected by `ADMIN_TOKEN`). Approve, Hide and Delete take effect at once:
+  the next time anyone opens or reloads `/feedback/` (the list is never cached).
 - Each shown message gets a random name ("Kind Sparrow 44") and a 7x7 mirrored pixel avatar
   in the site's colours, both made in the browser from a hash of the message text. No images
   are stored or generated elsewhere.

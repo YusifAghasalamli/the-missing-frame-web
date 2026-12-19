@@ -129,8 +129,9 @@ npx wrangler d1 execute missing-frame-feedback --remote --file=schema.sql   # fi
 ```
 
 Approve messages on the admin page: **https://feedback.yusifaghasalamli.workers.dev/admin**.
-Paste `ADMIN_TOKEN`, then use Approve (shows it on `/feedback/` within about 30 seconds),
-Hide (takes it off again) or Delete (for good). The token stays in that browser tab only;
+Paste `ADMIN_TOKEN`, then use Approve (shows it on `/feedback/`), Hide (takes it off again)
+or Delete (for good). Each takes effect the next time the feedback page is opened or
+reloaded; the list is sent with `Cache-Control: no-store`. The token stays in that browser tab only;
 Log out or close the tab to forget it. If the token leaks, set a new one with
 `npx wrangler secret put ADMIN_TOKEN`; the old one stops working at once. Approve only
 messages without spoilers.

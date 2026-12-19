@@ -92,7 +92,7 @@
   var list = document.getElementById("said-list");
   var saidStatus = document.getElementById("said-status");
   if (list && saidStatus) {
-    fetch(ENDPOINT)
+    fetch(ENDPOINT, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (items) {
         if (!Array.isArray(items) || items.length === 0) {
