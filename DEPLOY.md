@@ -162,6 +162,22 @@ a message starting with `TEST`, and delete it afterwards with
 
 ## Updating later
 
+**The short way:** after exporting the new tag in the worktree (step 1), run
+
+```
+cd ~/demos/MissingFrameWeb
+tools/deploy.sh            # newest tag; add a tag (tools/deploy.sh v1.4) to pick one
+```
+
+It checks the worktree is clean and at the tag and that the export is newer than the tag,
+copies `build/web/` into `play/`, puts back the sharp touch icon and the back link, sets the
+home page version tag, runs the local smoke test, asks before pushing, waits for the live
+site, and runs the live smoke test. It stops with a message if anything is off, and undoes
+its changes if the local test fails. `-y` skips the question; `--no-push` only copies and
+tests locally, then undoes the changes. It never runs Godot.
+
+The same by hand:
+
 1. The owner names the new tag. Check it out in the worktree, export, and copy it in (step 1).
    Set the version tag in `index.html` to the new tag.
 2. Smoke-test locally (step 2).
