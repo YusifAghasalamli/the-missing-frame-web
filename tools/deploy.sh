@@ -131,6 +131,7 @@ if ! grep -q "WEB SMOKE OK" /tmp/mf_deploy_smoke.log; then
   restore; fail "Local smoke test failed (full output: /tmp/mf_deploy_smoke.log). Nothing was pushed; play/ and index.html are back as they were."
 fi
 kill $SERVER 2>/dev/null || true
+wait $SERVER 2>/dev/null || true
 trap - EXIT
 
 if [ "$PUSH" = 0 ]; then
